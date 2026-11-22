@@ -85,4 +85,10 @@ export const adminLoansApi = {
       body: JSON.stringify(input),
     })
   },
+
+  async deleteLoan(loanId: string): Promise<{ message: string }> {
+    return api(`/api/admin/loans/${loanId}`, {
+      method: 'DELETE',
+    })
+  },
 }
