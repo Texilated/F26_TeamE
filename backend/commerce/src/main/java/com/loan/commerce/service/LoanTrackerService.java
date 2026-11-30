@@ -175,6 +175,33 @@ public class LoanTrackerService {
 	}
 
 	@Transactional
+	public void deleteLoan(long loanId) {
+		List<Long> customerIds = jdbc.query("""
+				SELECT customer_id
+				FROM loans
+				WHERE id = ?
+				""", (rs, i) -> rs.getLong(1), loanId);
+		if (customerIds.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found");
+		}
+
+		long customerId = customerIds.get(0);
+		List<Long> userIds = jdbc.query("""
+				SELECT user_id
+				FROM customers
+				WHERE id = ?
+				""", (rs, i) -> rs.getLong(1), customerId);
+
+		jdbc.update("DELETE FROM payment_schedules WHERE loan_id = ?", loanId);
+		jdbc.update("DELETE FROM bank_accounts WHERE customer_id = ?", customerId);
+		jdbc.update("DELETE FROM loans WHERE id = ?", loanId);
+		jdbc.update("DELETE FROM customers WHERE id = ?", customerId);
+		if (!userIds.isEmpty()) {
+			jdbc.update("DELETE FROM users WHERE id = ?", userIds.get(0));
+		}
+	}
+
+	@Transactional
 	public Map<String, Object> updateCustomerPassword(long loanId, Map<String, Object> body) {
 		List<Long> userIds = jdbc.query("""
 				SELECT c.user_id

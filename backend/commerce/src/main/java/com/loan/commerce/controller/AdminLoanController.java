@@ -4,6 +4,7 @@ import com.loan.commerce.service.LoanTrackerService;
 import com.loan.commerce.web.SessionAuth;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,13 @@ public class AdminLoanController {
 	public Map<String, Object> update(@PathVariable long id, @RequestBody Map<String, Object> body, HttpSession session) {
 		SessionAuth.requireAdmin(session);
 		return loans.updateAdminLoan(id, body);
+	}
+
+	@DeleteMapping("/loans/{id}")
+	public Map<String, Object> delete(@PathVariable long id, HttpSession session) {
+		SessionAuth.requireAdmin(session);
+		loans.deleteLoan(id);
+		return Map.of("message", "Loan deleted successfully.");
 	}
 
 	@PutMapping("/loans/{id}/password")
