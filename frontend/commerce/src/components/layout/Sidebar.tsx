@@ -1,7 +1,7 @@
 import { useLanguage } from "../../i18n/useLanguage.ts";
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { CreditCard, FilePlus2, User, CalendarDays } from 'lucide-react';
+import { CreditCard, FilePlus2, User, CalendarDays, History } from 'lucide-react';
 import { useAuth } from '../../context/useAuth.ts';
 import { cn } from '../../utils/formatting.ts';
 
@@ -19,6 +19,7 @@ export const Sidebar: React.FC = () => {
     { name: 'My Loan', path: '/customer/loan', icon: CreditCard },
     { name: 'Profile', path: '/customer/profile', icon: User },
     { name: 'Payments', path: '/customer/payments', icon: CalendarDays },
+    { name: 'History', path: '/customer/history', icon: History },
   ];
 
   const navItems = isAdmin ? adminNav : customerNav;

@@ -2,6 +2,19 @@ import type { BankAccount, CustomerProfile, Loan, PaymentSchedule } from '../typ
 import { api } from './http.ts'
 import { mapLoanDetail, type BackendLoan } from './loanMapper.ts'
 
+export interface LoanHistoryItem {
+  id: number
+  loanId: number
+  customerId: number
+  actionType: 'LOAN_CREATED' | 'LOAN_EDITED' | string
+  fieldName: string | null
+  oldValue: string | null
+  newValue: string | null
+  summary: string
+  isRead: boolean
+  createdAt: string
+}
+
 export const customerApi = {
   async getCustomerLoan(): Promise<Loan | null> {
     const data = await api<BackendLoan>('/api/customer/loan')
@@ -50,5 +63,20 @@ export const customerApi = {
       }),
     })
     return mapLoanDetail(data)
+  },
+
+  async getCustomerHistory(): Promise<LoanHistoryItem[]> {
+    return api<LoanHistoryItem[]>('/api/customer/history')
+  },
+
+  async getUnreadNotificationCount(): Promise<{ unreadCount: number }> {
+    return api<{ unreadCount: number }>('/api/customer/notifications/unread-count')
+  },
+
+  async markNotificationsRead(id?: number): Promise<void> {
+    await api<void>('/api/customer/notifications/mark-read', {
+      method: 'POST',
+      body: JSON.stringify(id !== undefined ? { id } : {}),
+    })
   },
 }

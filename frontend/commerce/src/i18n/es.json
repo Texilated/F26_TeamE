@@ -214,5 +214,19 @@
   "Reset prototype to original demo data and log out?": "¿Restablecer los datos de demostración originales y cerrar sesión?",
   "Restore prototype data to default seed state": "Restaurar los datos originales de demostración",
   "Loan with ID \"{id}\" not found.": "No se encontró el préstamo con el identificador «{id}».",
-  "Customer with ID \"{id}\" not found.": "No se encontró el cliente con el identificador «{id}»."
+  "Customer with ID \"{id}\" not found.": "No se encontró el cliente con el identificador «{id}».",
+  "History": "Historial",
+  "Notifications": "Notificaciones",
+  "Mark all as read": "Marcar todo como leído",
+  "Mark as read": "Marcar como leído",
+  "Loading...": "Cargando...",
+  "No recent updates": "No hay actualizaciones recientes",
+  "View full history": "Ver historial completo",
+  "Track updates, edits, and additions made to your loan.": "Consulte las actualizaciones, ediciones y adiciones realizadas a su préstamo.",
+  "Failed to load loan history. Please try again.": "No se pudo cargar el historial del préstamo. Inténtelo de nuevo.",
+  "Retry": "Reintentar",
+  "When an administrator creates or edits your loan, the changes will appear here.": "Cuando un administrador cree o edite su préstamo, los cambios aparecerán aquí.",
+  "Loan Added": "Préstamo agregado",
+  "Loan Edited": "Préstamo editado",
+  "Unread": "No leído"
 }

@@ -9,6 +9,7 @@ import { CustomerLoanPage } from '../pages/customer/CustomerLoanPage.tsx';
 import { CustomerLoginPage } from '../pages/customer/CustomerLoginPage.tsx';
 import { CustomerPaymentsPage } from '../pages/customer/CustomerPaymentsPage.tsx';
 import { CustomerProfilePage } from '../pages/customer/CustomerProfilePage.tsx';
+import { CustomerHistoryPage } from '../pages/customer/CustomerHistoryPage.tsx';
 import {
   AdminRootRedirect,
   CustomerRootRedirect,
@@ -69,6 +70,7 @@ export const AppRouter: React.FC = () => {
           <Route path="loan" element={<CustomerLoanPage />} />
           <Route path="profile" element={<CustomerProfilePage />} />
           <Route path="payments" element={<CustomerPaymentsPage />} />
+          <Route path="history" element={<CustomerHistoryPage />} />
         </Route>
 
         {/* Wildcard Fallback */}
