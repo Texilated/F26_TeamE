@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.loan.commerce.domain.LoanHistory;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -42,5 +46,28 @@ public class CustomerController {
 	@PostMapping("/schedule")
 	public Map<String, Object> schedule(@RequestBody Map<String, Object> body, HttpSession session) {
 		return loans.saveSchedule(SessionAuth.requireCustomerUserId(session), body);
+	}
+
+	@GetMapping("/history")
+	public List<LoanHistory> getHistory(HttpSession session) {
+		long userId = SessionAuth.requireCustomerUserId(session);
+		return loans.getCustomerHistory(userId);
+	}
+
+	@GetMapping("/notifications/unread-count")
+	public Map<String, Long> getUnreadCount(HttpSession session) {
+		long userId = SessionAuth.requireCustomerUserId(session);
+		long count = loans.getUnreadNotificationCount(userId);
+		return Map.of("unreadCount", count);
+	}
+
+	@PostMapping("/notifications/mark-read")
+	public ResponseEntity<Void> markRead(
+			HttpSession session,
+			@RequestBody(required = false) Map<String, Long> body) {
+		long userId = SessionAuth.requireCustomerUserId(session);
+		Long notificationId = (body != null) ? body.get("id") : null;
+		loans.markNotificationsRead(userId, notificationId);
+		return ResponseEntity.noContent().build();
 	}
 }

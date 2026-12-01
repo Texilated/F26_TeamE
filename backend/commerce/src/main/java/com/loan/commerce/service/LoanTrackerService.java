@@ -9,6 +9,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.loan.commerce.domain.LoanHistory;
+import com.loan.commerce.repository.LoanHistoryRepository;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -16,6 +18,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,10 +31,12 @@ public class LoanTrackerService {
 	private final JdbcTemplate jdbc;
 	private final PaymentCalculationService calc;
 	private final SecureRandom random = new SecureRandom();
+	private final LoanHistoryRepository loanHistoryRepository;
 
-	public LoanTrackerService(JdbcTemplate jdbc, PaymentCalculationService calc) {
+	public LoanTrackerService(JdbcTemplate jdbc, PaymentCalculationService calc, LoanHistoryRepository loanHistoryRepository) {
 		this.jdbc = jdbc;
 		this.calc = calc;
+		this.loanHistoryRepository = loanHistoryRepository;
 	}
 
 	public List<Map<String, Object>> listActiveLoans() {
@@ -67,6 +72,83 @@ public class LoanTrackerService {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found");
 		}
 		return rows.get(0);
+	}
+
+	// Loan Tracking Service
+	@Transactional
+	public void logLoanCreated(Long loanId, Long customerId, Long adminId, BigDecimal originalAmount, BigDecimal interestRate) {
+		String summary = String.format(
+			"New loan created for $%s at %s%% APR.",
+			originalAmount.toPlainString(), interestRate.toPlainString()
+		);
+		loanHistoryRepository.save(new LoanHistory(
+			loanId, customerId, adminId, "LOAN_CREATED",
+			null, null, null, summary
+		));
+	}
+
+	@Transactional
+	public void logLoanEdits(Long loanId, Long customerId, Long adminId,
+                         Map<String, Object> existing,
+                         BigDecimal newOriginalAmount,
+                         BigDecimal newInterestRate,
+                         LocalDate newOriginatedOn) {
+    List<LoanHistory> changes = new ArrayList<>();
+
+    BigDecimal oldRate = (BigDecimal) existing.get("interestRate");
+    if (oldRate != null && newInterestRate != null && oldRate.compareTo(newInterestRate) != 0) {
+        changes.add(new LoanHistory(
+            loanId, customerId, adminId, "LOAN_EDITED",
+            "interest_rate",
+            oldRate + "%",
+            newInterestRate + "%",
+            String.format("Annual interest rate updated from %s%% to %s%%.", oldRate, newInterestRate)
+        ));
+    }
+
+    BigDecimal oldOriginal = (BigDecimal) existing.get("originalAmount");
+    if (oldOriginal != null && newOriginalAmount != null && oldOriginal.compareTo(newOriginalAmount) != 0) {
+        changes.add(new LoanHistory(
+            loanId, customerId, adminId, "LOAN_EDITED",
+            "original_amount",
+            "$" + oldOriginal,
+            "$" + newOriginalAmount,
+            String.format("Original loan amount updated from $%s to $%s.", oldOriginal, newOriginalAmount)
+        ));
+    }
+
+    String oldDate = Objects.toString(existing.get("originationDate"), null);
+    String newDate = newOriginatedOn != null ? newOriginatedOn.toString() : null;
+    if (oldDate != null && newDate != null && !oldDate.equals(newDate)) {
+        changes.add(new LoanHistory(
+            loanId, customerId, adminId, "LOAN_EDITED",
+            "originated_on",
+            oldDate,
+            newDate,
+            String.format("Origination date updated from %s to %s.", oldDate, newDate)
+        ));
+    }
+
+    if (!changes.isEmpty()) {
+        loanHistoryRepository.saveAll(changes);
+    }
+}
+
+	public List<LoanHistory> getCustomerHistory(Long customerId) {
+		return loanHistoryRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+	}
+
+	public long getUnreadNotificationCount(Long customerId) {
+		return loanHistoryRepository.countByCustomerIdAndIsReadFalse(customerId);
+	}
+
+	@Transactional
+	public void markNotificationsRead(Long customerId, Long notificationId) {
+		if (notificationId != null) {
+			loanHistoryRepository.markOneAsRead(notificationId, customerId);
+		} else {
+			loanHistoryRepository.markAllAsReadByCustomerId(customerId);
+		}
 	}
 
 	@Transactional
@@ -118,6 +200,9 @@ public class LoanTrackerService {
 		log.info("Created loan {} for {} with username {} and temporary password {}",
 				loanId, email, username, password);
 
+				// save the Loan Creation Information
+				logLoanCreated(loanId, userId, null, originalAmount, interestRate);
+
 		return Map.of(
 				"id", String.valueOf(loanId),
 				"loanId", loanId,
@@ -149,6 +234,11 @@ public class LoanTrackerService {
 		LocalDate originatedOn = body.get("originationDate") != null
 				? LocalDate.parse(required(body, "originationDate"))
 				: LocalDate.parse(Objects.toString(existing.get("originationDate")));
+		
+		// Log any changed loan fields before updating
+		Long userId = jdbc.queryForObject(
+			"SELECT user_id FROM customers WHERE id = ?", Long.class, customerId);
+		logLoanEdits(loanId, userId, null, existing, originalAmount, interestRate, originatedOn);
 
 		jdbc.update("""
 				UPDATE loans
