@@ -187,7 +187,13 @@ export const Header: React.FC = () => {
                             <span className="mt-1 h-2 w-2 rounded-full bg-blue-600 shrink-0" />
                           </div>
                           <p className="mt-1 text-[11px] text-[#5E6B7A]">
-                            {new Date(item.createdAt).toLocaleString()}
+                            {new Date(item.createdAt).toLocaleString(undefined, {
+                              year: 'numeric',
+                              month: 'numeric',
+                              day: 'numeric',
+                              hour: "numeric",
+                              minute: '2-digit',
+                            })}
                           </p>
                         </button>
                       ))

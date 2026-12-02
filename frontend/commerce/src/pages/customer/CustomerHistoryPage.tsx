@@ -82,8 +82,10 @@ export const CustomerHistoryPage: React.FC = () => {
             disabled={markingAll}
             className="flex items-center gap-2 self-start sm:self-auto"
           >
-            <CheckCheck className="h-4 w-4" />
-            <span>{t('Mark all as read')}</span>
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <CheckCheck className="h-4 w-4 shrink-0" />
+              <span>{t('Mark all as read')}</span>
+            </span>
           </Button>
         )}
       </div>
@@ -169,7 +171,13 @@ export const CustomerHistoryPage: React.FC = () => {
                           )}
 
                           <span className="text-xs text-[#5E6B7A]">
-                            {new Date(item.createdAt).toLocaleString()}
+                            {new Date(item.createdAt).toLocaleString(undefined, {
+                              year: 'numeric',
+                              month: 'numeric',
+                              day: 'numeric',
+                              hour: "numeric",
+                              minute: '2-digit',
+                            })}
                           </span>
                         </div>
 
